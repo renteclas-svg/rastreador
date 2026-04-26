@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>AL Transportes — Motorista</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800;900&family=Barlow+Condensed:wght@700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --red:#C0111F;--redd:#8c0a15;--redl:#e8192a;
+  --gold:#F5A623;--goldd:#d4891a;
+  --dk:#0f1115;--card:#181c22;--card2:#1e2330;
+  --tx:#f0f0f0;--muted:#7a8494;--br:#252c3a;
+  --gn:#1fb55a;--bl:#2176d9;--yw:#f0b429;--tl:#00b4c8;
+  --rd2:#e84040;--orange:#f57c00;
+}
+body{font-family:'Barlow',system-ui,sans-serif;background:var(--dk);color:var(--tx);min-height:100vh;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{background:#0a0c10;border-bottom:3px solid var(--red);padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo-main{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#fff;letter-spacing:.5px}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.driver-badge{margin-left:auto;background:var(--card2);border:1px solid var(--br);border-radius:6px;padding:6px 10px;text-align:right}
+.driver-name{font-size:12px;font-weight:800;color:#fff}
+.driver-id{font-size:10px;color:var(--muted)}
+
+/* STATUS BAR */
+.status-bar{background:#0a0c10;border-bottom:1px solid var(--br);padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gps-dot{width:9px;height:9px;border-radius:50%;background:var(--gn);display:inline-block;animation:pulse 2s infinite;flex-shrink:0}
+.gps-dot.off{background:var(--rd2);animation:none}
+.gps-dot.warn{background:var(--yw);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+.status-text{font-size:11px;color:var(--muted);flex:1}
+.last-update{font-size:10px;color:var(--muted);margin-left:auto}
+
+/* SETUP SCREEN */
+.setup-screen{flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.setup-card{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:18px}
+.setup-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:#fff;margin-bottom:4px}
+.setup-sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+.inp-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;display:block}
+.inp{background:var(--card2);border:1px solid var(--br);border-radius:8px;padding:12px 14px;font-size:14px;font-weight:700;color:#fff;outline:none;font-family:'Barlow',sans-serif;width:100%;margin-bottom:12px}
+.inp:focus{border-color:var(--red)}
+.inp::placeholder{color:var(--muted);font-weight:400}
+.btn-big{width:100%;padding:16px;border:none;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;transition:all .2s}
+.btn-start{background:var(--gn);color:#fff}.btn-start:hover{background:#178c46}
+.btn-start:active{transform:scale(.97)}
+
+/* MAIN SCREEN */
+.main-screen{flex:1;display:flex;flex-direction:column;gap:0;display:none}
+.info-bar{background:var(--card);border-bottom:1px solid var(--br);padding:12px 16px;display:flex;gap:10px}
+.info-box{flex:1;text-align:center}
+.info-val{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:#fff}
+.info-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+
+/* MAP MINI */
+.map-mini{background:#0a0c10;border-bottom:1px solid var(--br);padding:10px 16px;display:flex;align-items:center;gap:10px}
+.coord-block{flex:1}
+.coord-row{font-size:11px;color:var(--muted);font-weight:600;line-height:1.6}
+.coord-val{color:var(--tl);font-weight:800}
+.accuracy-tag{background:rgba(31,181,90,.12);border:1px solid rgba(31,181,90,.3);color:var(--gn);padding:3px 8px;border-radius:5px;font-size:10px;font-weight:800;white-space:nowrap}
+.accuracy-tag.warn{background:rgba(240,180,41,.12);border-color:rgba(240,180,41,.3);color:var(--yw)}
+.accuracy-tag.bad{background:rgba(232,64,64,.12);border-color:rgba(232,64,64,.3);color:var(--rd2)}
+
+/* ALARM BUTTONS */
+.alarms-section{padding:16px}
+.alarms-title{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.alarm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.alarm-btn{border:none;border-radius:12px;padding:18px 12px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:900;letter-spacing:.3px;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:100px;line-height:1.2}
+.alarm-btn:active{transform:scale(.94)}
+.alarm-btn .icon{font-size:32px;line-height:1}
+.alarm-entrega{background:rgba(245,166,35,.15);border:2px solid var(--gold);color:var(--gold)}
+.alarm-entrega:active,.alarm-entrega.active{background:var(--gold);color:#111}
+.alarm-carro{background:rgba(232,64,64,.15);border:2px solid var(--rd2);color:var(--rd2)}
+.alarm-carro:active,.alarm-carro.active{background:var(--rd2);color:#fff}
+.alarm-ok{background:rgba(31,181,90,.12);border:2px solid var(--gn);color:var(--gn)}
+.alarm-ok:active,.alarm-ok.active{background:var(--gn);color:#fff}
+.alarm-parada{background:rgba(33,118,217,.12);border:2px solid var(--bl);color:#4d9fec}
+.alarm-parada:active,.alarm-parada.active{background:var(--bl);color:#fff}
+
+/* ACTIVE ALERT */
+.active-alert{background:rgba(192,17,31,.12);border:1px solid rgba(192,17,31,.4);border-radius:10px;padding:13px 14px;margin:0 16px 14px;display:none}
+.active-alert.show{display:flex;align-items:center;gap:10px}
+.alert-icon{font-size:24px;flex-shrink:0}
+.alert-text{flex:1}
+.alert-title{font-size:13px;font-weight:900;color:var(--red)}
+.alert-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.alert-cancel{background:none;border:1px solid var(--br);border-radius:6px;color:var(--muted);font-size:11px;font-weight:700;padding:6px 10px;cursor:pointer;white-space:nowrap}
+
+/* ENTREGA STATUS */
+.delivery-section{padding:0 16px 16px}
+.delivery-title{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.delivery-card{background:var(--card);border:1px solid var(--br);border-radius:10px;padding:13px}
+.delivery-no{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.delivery-dest{font-size:14px;font-weight:900;color:#fff;margin-bottom:2px}
+.delivery-addr{font-size:11px;color:var(--muted)}
+.delivery-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dbtn{flex:1;border:none;border-radius:7px;padding:9px 8px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Barlow',sans-serif;min-width:80px;transition:all .15s}
+.dbtn:active{transform:scale(.95)}
+.dbtn-entregue{background:var(--gn);color:#fff}
+.dbtn-nao{background:rgba(232,64,64,.15);border:1px solid var(--rd2);color:var(--rd2)}
+.dbtn-prox{background:var(--bl);color:#fff}
+
+/* BOTTOM STOP */
+.stop-btn-wrap{padding:0 16px 24px}
+.stop-btn{width:100%;padding:14px;border:1px solid var(--br);background:var(--card2);color:var(--muted);border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Barlow Condensed',sans-serif;transition:all .2s}
+.stop-btn:active{background:var(--card);border-color:var(--rd2);color:var(--rd2)}
+
+/* FIREBASE CONFIG */
+.firebase-note{background:rgba(0,180,200,.07);border:1px solid rgba(0,180,200,.25);border-radius:8px;padding:12px;margin-bottom:12px;font-size:11px;color:var(--tl);line-height:1.6}
+.firebase-note strong{color:#fff}
+.firebase-url-inp{font-size:12px}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card);border:1px solid var(--br);border-left:4px solid var(--gn);border-radius:8px;padding:12px 18px;font-size:13px;font-weight:700;color:#fff;z-index:9999;transition:transform .3s;max-width:340px;width:90%;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{border-left-color:var(--rd2)}
+.toast.warn{border-left-color:var(--yw)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="logo-main">AL TRANSPORTES</div>
+    <div class="logo-sub">App do Motorista</div>
+  </div>
+  <div class="driver-badge" id="driverBadge" style="display:none">
+    <div class="driver-name" id="driverNameBadge">—</div>
+    <div class="driver-id" id="driverVeicBadge">—</div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar" id="statusBar">
+  <div class="gps-dot off" id="gpsDot"></div>
+  <span class="status-text" id="statusText">Aguardando configuração...</span>
+  <span class="last-update" id="lastUpdate"></span>
+</div>
+
+<!-- SETUP SCREEN -->
+<div class="setup-screen" id="setupScreen">
+
+  <div class="setup-card">
+    <div class="setup-title">⚙️ Configuração</div>
+    <div class="setup-sub">Preencha uma vez. Os dados ficam salvos no aparelho.</div>
+
+    <div class="firebase-note">
+      <strong>🔧 Firebase Realtime Database</strong><br>
+      Cole a URL do seu banco Firebase abaixo.<br>
+      Exemplo: <em>https://seu-projeto-default-rtdb.firebaseio.com</em><br><br>
+      <strong>Como criar (grátis):</strong> console.firebase.google.com → Criar projeto → Realtime Database → Criar banco (modo teste)
+    </div>
+
+    <label class="inp-label">URL do Firebase</label>
+    <input class="inp firebase-url-inp" id="firebaseUrl" type="url" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" autocomplete="off">
+
+    <label class="inp-label">Seu Nome</label>
+    <input class="inp" id="driverName" type="text" placeholder="Ex: João Silva" maxlength="40" autocomplete="off">
+
+    <label class="inp-label">Placa / Veículo</label>
+    <input class="inp" id="driverVeic" type="text" placeholder="Ex: ABC-1234" maxlength="20" autocomplete="off" style="text-transform:uppercase">
+
+    <label class="inp-label">ID do Motorista (único, sem espaço)</label>
+    <input class="inp" id="driverId" type="text" placeholder="Ex: joao01" maxlength="20" autocomplete="off" style="text-transform:lowercase">
+
+    <button class="btn-big btn-start" onclick="startTracking()">🚛 INICIAR RASTREAMENTO</button>
+  </div>
+</div>
+
+<!-- MAIN SCREEN -->
+<div class="main-screen" id="mainScreen">
+
+  <!-- INFO BAR -->
+  <div class="info-bar">
+    <div class="info-box">
+      <div class="info-val" id="sendCount">0</div>
+      <div class="info-lbl">Envios GPS</div>
+    </div>
+    <div class="info-box">
+      <div class="info-val" id="errCount" style="color:var(--rd2)">0</div>
+      <div class="info-lbl">Erros</div>
+    </div>
+    <div class="info-box">
+      <div class="info-val" id="intervalInfo" style="color:var(--tl)">30s</div>
+      <div class="info-lbl">Intervalo</div>
+    </div>
+  </div>
+
+  <!-- COORDENADAS -->
+  <div class="map-mini">
+    <div class="coord-block">
+      <div class="coord-row">Lat: <span class="coord-val" id="coordLat">—</span></div>
+      <div class="coord-row">Lng: <span class="coord-val" id="coordLng">—</span></div>
+      <div class="coord-row" style="margin-top:2px">Precisão: <span class="coord-val" id="coordAcc">—</span></div>
+    </div>
+    <div>
+      <div class="accuracy-tag" id="accTag">Aguardando GPS</div>
+    </div>
+  </div>
+
+  <!-- ACTIVE ALERT -->
+  <div class="active-alert" id="activeAlert">
+    <div class="alert-icon" id="alertIcon">⚠️</div>
+    <div class="alert-text">
+      <div class="alert-title" id="alertTitle">Alerta ativo</div>
+      <div class="alert-sub" id="alertSub">Enviado à central</div>
+    </div>
+    <button class="alert-cancel" onclick="cancelAlert()">✓ Resolver</button>
+  </div>
+
+  <!-- ALARM BUTTONS -->
+  <div class="alarms-section">
+    <div class="alarms-title">🚨 Alertas para a Central</div>
+    <div class="alarm-grid">
+      <button class="alarm-btn alarm-entrega" onclick="sendAlarm('entrega')" id="btnEntrega">
+        <span class="icon">📦</span>
+        PROBLEMA NA ENTREGA
+      </button>
+      <button class="alarm-btn alarm-carro" onclick="sendAlarm('carro')" id="btnCarro">
+        <span class="icon">🔧</span>
+        PROBLEMA NO CARRO
+      </button>
+      <button class="alarm-btn alarm-ok" onclick="sendAlarm('ok')" id="btnOk">
+        <span class="icon">✅</span>
+        ENTREGA CONCLUÍDA
+      </button>
+      <button class="alarm-btn alarm-parada" onclick="sendAlarm('parada')" id="btnParada">
+        <span class="icon">⏸️</span>
+        PARADA / ALMOÇO
+      </button>
+    </div>
+  </div>
+
+  <!-- STOP BUTTON -->
+  <div class="stop-btn-wrap">
+    <button class="stop-btn" onclick="stopTracking()">⏹ Encerrar Turno</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// AL TRANSPORTES — APP DO MOTORISTA v1.0
+// ═══════════════════════════════════════════════
+
+let driverData = {};
+let watchId = null;
+let sendInterval = null;
+let lastPosition = null;
+let sendCount = 0;
+let errCount = 0;
+let activeAlarm = null;
+let isRunning = false;
+const SEND_INTERVAL = 30000; // 30 segundos
+
+// ── Toast ──
+function toast(msg, type='ok', dur=3000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type==='err'?' err':type==='warn'?' warn':'');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// ── Load saved config ──
+function loadConfig() {
+  const saved = localStorage.getItem('al_driver_config');
+  if (saved) {
+    const cfg = JSON.parse(saved);
+    document.getElementById('firebaseUrl').value = cfg.firebaseUrl || '';
+    document.getElementById('driverName').value = cfg.name || '';
+    document.getElementById('driverVeic').value = cfg.veic || '';
+    document.getElementById('driverId').value = cfg.id || '';
+  }
+}
+
+// ── Firebase REST API ──
+function getFirebaseBase() {
+  let url = driverData.firebaseUrl.trim().replace(/\/$/, '');
+  return url;
+}
+
+async function fbSet(path, data) {
+  const url = `${getFirebaseBase()}/${path}.json`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fbPatch(path, data) {
+  const url = `${getFirebaseBase()}/${path}.json`;
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// ── Enviar posição ──
+async function sendPosition(pos) {
+  if (!isRunning) return;
+
+  lastPosition = pos;
+  const { latitude, longitude, accuracy, speed, heading } = pos.coords;
+
+  document.getElementById('coordLat').textContent = latitude.toFixed(6);
+  document.getElementById('coordLng').textContent = longitude.toFixed(6);
+  document.getElementById('coordAcc').textContent = accuracy ? `±${Math.round(accuracy)}m` : '—';
+
+  // Accuracy tag
+  const accTag = document.getElementById('accTag');
+  if (accuracy <= 30) { accTag.textContent = '✅ GPS Bom'; accTag.className = 'accuracy-tag'; }
+  else if (accuracy <= 100) { accTag.textContent = '⚠ GPS Médio'; accTag.className = 'accuracy-tag warn'; }
+  else { accTag.textContent = '❌ GPS Ruim'; accTag.className = 'accuracy-tag bad'; }
+
+  // GPS dot
+  const dot = document.getElementById('gpsDot');
+  dot.className = 'gps-dot' + (accuracy > 100 ? ' warn' : '');
+
+  const payload = {
+    id: driverData.id,
+    nome: driverData.name,
+    veiculo: driverData.veic,
+    lat: latitude,
+    lng: longitude,
+    acc: Math.round(accuracy || 999),
+    vel: speed ? Math.round(speed * 3.6) : 0, // m/s → km/h
+    heading: heading || 0,
+    alarm: activeAlarm || null,
+    ts: Date.now(),
+    online: true
+  };
+
+  try {
+    await fbSet(`motoristas/${driverData.id}`, payload);
+    sendCount++;
+    document.getElementById('sendCount').textContent = sendCount;
+    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('pt-BR');
+    document.getElementById('statusText').textContent = `GPS enviado às ${new Date().toLocaleTimeString('pt-BR')}`;
+  } catch(e) {
+    errCount++;
+    document.getElementById('errCount').textContent = errCount;
+    document.getElementById('statusText').textContent = `Erro ao enviar (${errCount}x) — verificando conexão...`;
+    document.getElementById('gpsDot').className = 'gps-dot warn';
+    console.error('Firebase error:', e);
+  }
+}
+
+// ── Enviar alarme ──
+async function sendAlarm(type) {
+  if (!isRunning) return;
+
+  const alarms = {
+    entrega: { icon:'📦', title:'Problema na Entrega', color:'var(--gold)', label:'PROB. ENTREGA' },
+    carro:   { icon:'🔧', title:'Problema no Carro',   color:'var(--rd2)', label:'PROB. CARRO' },
+    ok:      { icon:'✅', title:'Entrega Concluída',    color:'var(--gn)',  label:'ENTREGUE' },
+    parada:  { icon:'⏸️', title:'Parada / Almoço',     color:'var(--bl)', label:'PARADO' }
+  };
+
+  const info = alarms[type];
+  if (!info) return;
+
+  activeAlarm = type;
+
+  // Atualiza UI
+  const alertEl = document.getElementById('activeAlert');
+  document.getElementById('alertIcon').textContent = info.icon;
+  document.getElementById('alertTitle').textContent = info.title;
+  document.getElementById('alertSub').textContent = `Enviado à central às ${new Date().toLocaleTimeString('pt-BR')}`;
+  alertEl.style.display = 'flex';
+  alertEl.style.borderColor = 'rgba(192,17,31,.4)';
+  if (type === 'ok') alertEl.style.background = 'rgba(31,181,90,.1)';
+  else if (type === 'parada') alertEl.style.background = 'rgba(33,118,217,.1)';
+  else alertEl.style.background = 'rgba(192,17,31,.12)';
+
+  try {
+    await fbPatch(`motoristas/${driverData.id}`, { alarm: type, alarmTs: Date.now(), alarmLabel: info.label });
+    toast(`${info.icon} ${info.title} — Central notificada!`, 'ok', 4000);
+  } catch(e) {
+    toast('❌ Erro ao enviar alerta. Tente novamente.', 'err');
+  }
+}
+
+async function cancelAlert() {
+  activeAlarm = null;
+  document.getElementById('activeAlert').style.display = 'none';
+  try {
+    await fbPatch(`motoristas/${driverData.id}`, { alarm: null, alarmTs: null, alarmLabel: null });
+    toast('✅ Alerta cancelado', 'ok');
+  } catch(e) {}
+}
+
+// ── GPS Watch ──
+function startGPS() {
+  if (!navigator.geolocation) {
+    toast('❌ GPS não disponível neste aparelho', 'err');
+    return;
+  }
+
+  const opts = { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 };
+
+  watchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      sendPosition(pos);
+    },
+    (err) => {
+      let msg = 'Erro GPS';
+      if (err.code === 1) msg = 'GPS bloqueado — permita localização';
+      if (err.code === 2) msg = 'GPS indisponível';
+      if (err.code === 3) msg = 'Timeout GPS — tentando novamente...';
+      document.getElementById('statusText').textContent = msg;
+      document.getElementById('gpsDot').className = 'gps-dot err';
+      toast('⚠ ' + msg, 'warn');
+    },
+    opts
+  );
+
+  // Fallback: enviar a posição a cada 30s mesmo sem mudança
+  sendInterval = setInterval(() => {
+    if (lastPosition) sendPosition(lastPosition);
+  }, SEND_INTERVAL);
+}
+
+// ── Iniciar ──
+async function startTracking() {
+  const firebaseUrl = document.getElementById('firebaseUrl').value.trim();
+  const name = document.getElementById('driverName').value.trim();
+  const veic = document.getElementById('driverVeic').value.trim().toUpperCase();
+  const id   = document.getElementById('driverId').value.trim().toLowerCase().replace(/\s+/g,'_');
+
+  if (!firebaseUrl || !firebaseUrl.startsWith('https://')) {
+    toast('⚠ Insira a URL do Firebase (https://...)', 'warn'); return;
+  }
+  if (!name) { toast('⚠ Insira seu nome', 'warn'); return; }
+  if (!veic) { toast('⚠ Insira a placa/veículo', 'warn'); return; }
+  if (!id)   { toast('⚠ Insira o ID do motorista', 'warn'); return; }
+
+  driverData = { firebaseUrl, name, veic, id };
+  localStorage.setItem('al_driver_config', JSON.stringify(driverData));
+
+  // Testa conexão Firebase
+  document.getElementById('statusText').textContent = 'Conectando ao Firebase...';
+  try {
+    await fbSet(`motoristas/${id}`, {
+      id, nome: name, veiculo: veic,
+      lat: 0, lng: 0, acc: 999, vel: 0, heading: 0,
+      alarm: null, ts: Date.now(), online: true
+    });
+  } catch(e) {
+    toast('❌ Não conectou ao Firebase. Verifique a URL.', 'err', 5000);
+    return;
+  }
+
+  isRunning = true;
+
+  // Mostra tela principal
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('mainScreen').style.display = 'flex';
+  document.getElementById('mainScreen').style.flexDirection = 'column';
+  document.getElementById('driverBadge').style.display = 'block';
+  document.getElementById('driverNameBadge').textContent = name;
+  document.getElementById('driverVeicBadge').textContent = veic;
+
+  document.getElementById('statusText').textContent = 'Aguardando sinal GPS...';
+  toast(`✅ Rastreamento iniciado! Olá, ${name}!`, 'ok', 4000);
+
+  startGPS();
+
+  // Marca offline ao fechar aba
+  window.addEventListener('beforeunload', () => {
+    navigator.sendBeacon(`${getFirebaseBase()}/motoristas/${id}.json`,
+      JSON.stringify({ online: false, offlineTs: Date.now() }));
+  });
+}
+
+// ── Encerrar ──
+async function stopTracking() {
+  if (!confirm('Encerrar o turno? O rastreamento será parado.')) return;
+  isRunning = false;
+  if (watchId) navigator.geolocation.clearWatch(watchId);
+  if (sendInterval) clearInterval(sendInterval);
+  try {
+    await fbPatch(`motoristas/${driverData.id}`, { online: false, offlineTs: Date.now(), alarm: null });
+  } catch(e) {}
+  toast('Turno encerrado. Bom descanso!', 'ok', 4000);
+  setTimeout(() => {
+    document.getElementById('mainScreen').style.display = 'none';
+    document.getElementById('setupScreen').style.display = 'flex';
+    document.getElementById('setupScreen').style.flexDirection = 'column';
+    document.getElementById('driverBadge').style.display = 'none';
+  }, 1500);
+}
+
+// ── Init ──
+loadConfig();
+document.getElementById('driverVeic').addEventListener('input', function() {
+  this.value = this.value.toUpperCase();
+});
+document.getElementById('driverId').addEventListener('input', function() {
+  this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g,'');
+});
+</script>
+</body>
+</html>
